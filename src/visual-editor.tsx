@@ -16,7 +16,7 @@ const defaultDevices: Device[] = [
     { name: "Desktop", type: "desktop", size: ["100%", "100%"], default: true },
 ];
 
-const components: ComponentDefinition[] = [];
+const sharedBlocks: ComponentDefinition[] = [];
 
 const isValidData = (data: any): data is ComponentValue[] => {
     return (
@@ -35,9 +35,20 @@ class VisualEditor {
     static lang: Translation = FR;
     static devices: Device[] = defaultDevices;
     id = uuidv4();
-    blocks: ComponentDefinition[] = [...components];
+    private instanceBlocks: ComponentDefinition[] = [];
     editorOptions: Partial<EditorOptions>;
     baseSize?: number | string;
+
+    get blocks(): ComponentDefinition[] {
+        const sharedNames = new Set(sharedBlocks.map((block) => block.name));
+
+        return [
+            ...sharedBlocks,
+            ...this.instanceBlocks.filter(
+                (block) => !sharedNames.has(block.name),
+            ),
+        ];
+    }
 
     constructor(
         options: {
@@ -60,19 +71,17 @@ class VisualEditor {
     }
 
     registerBlock(options: ComponentDefinition, instanceBlock = false) {
-        const array = [...this.blocks];
-
-        const canAdd = !array.some((block) => block.name === options.name);
-
-        if (!canAdd) {
+        if (this.blocks.some((block) => block.name === options.name)) {
             console.warn(`Block with name "${options.name}" already exists.`);
             return this;
         }
 
-        this.blocks.push({ usableInSlot: false, ...options });
+        const block = { usableInSlot: false, ...options };
 
-        if (!instanceBlock) {
-            components.push({ usableInSlot: false, ...options });
+        if (instanceBlock) {
+            this.instanceBlocks.push(block);
+        } else {
+            sharedBlocks.push(block);
         }
 
         return this;
@@ -126,7 +135,7 @@ class VisualEditor {
                 document.addEventListener("copy", (event) => {
                     this.pasteData = false;
                 });
-
+                window.sessionStorage.removeItem("shown");
                 this.render();
             }
 
@@ -160,6 +169,13 @@ class VisualEditor {
                         this.previewUrl =
                             this.getAttribute("previewUrl") ?? "/preview";
                         break;
+                    case "shown":
+                        if (this.getAttribute("shown") === "always") return;
+                        window.sessionStorage.setItem(
+                            "shown",
+                            this.getAttribute("shown") ?? "false",
+                        );
+                        break;
                 }
 
                 this.render();
@@ -170,10 +186,11 @@ class VisualEditor {
                     this.root = createRoot(this);
                 }
 
-                const shownAttribute = this.getAttribute("shown");
+                const shown =
+                    window.sessionStorage.getItem("shown") ??
+                    this.getAttribute("shown");
 
-                const isShown =
-                    shownAttribute === "true" || shownAttribute === "always";
+                const isShown = shown === "true" || shown === "always";
 
                 this.root.render(
                     <ToastProvider>
@@ -183,10 +200,10 @@ class VisualEditor {
                             iconsUrl={
                                 this.getAttribute("iconsUrl") || "./icons"
                             }
-                            blocks={components}
+                            blocks={this.editorInstance.blocks}
                             editorOptions={this.editorInstance.editorOptions}
                             data={this.data}
-                            showCloseButton={shownAttribute !== "always"}>
+                            showCloseButton={shown !== "always"}>
                             <VisualEditorComponent
                                 visible={isShown !== false}
                             />
@@ -216,7 +233,7 @@ function HiddenTextarea({ name = "content" }) {
     );
 }
 
-export { VisualEditor, components as blocks };
+export { VisualEditor, sharedBlocks as blocks };
 export { defineField, translation, ref } from "./utils/utils";
 export { FieldsRenderer } from "./components/sidebar/FieldsRenderer";
 export { FR };

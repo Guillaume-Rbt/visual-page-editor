@@ -85,6 +85,15 @@ function NumberComponent({
         setInputValue(v);
     };
 
+    // Clamp input value when min or max changes
+    useEffect(() => {
+        if (inputValue === "") return;
+        const num = Number(inputValue);
+        if (Number.isNaN(num)) return;
+        const clamped = Math.min(Math.max(num, min), max);
+        if (clamped !== num) setInputValue(String(clamped));
+    }, [min, max, inputValue]);
+
     const commit = () => {
         const num = Number(inputValue);
 

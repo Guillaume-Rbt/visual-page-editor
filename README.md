@@ -80,6 +80,18 @@ The preview URL receives either a single `{ _name, _id, data }` block or the
 complete block array as a JSON POST request and must return HTML. See
 `server/server.ts` for a Fastify and Edge implementation.
 
+## Shared and instance-specific blocks
+
+By default, `registerBlock` adds a block to the shared registry, making it
+available to all editor instances. Pass `true` as the second argument to keep a
+block available only to the `VisualEditor` instance on which it is registered:
+
+```ts
+editor.registerBlock(instanceSpecificBlock, true);
+```
+
+The exported `blocks` array contains shared blocks only.
+
 ## Interface size
 
 The editor ignores the host page's root `font-size`. All sizes derive from a
