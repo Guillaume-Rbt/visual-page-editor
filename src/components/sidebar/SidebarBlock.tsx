@@ -9,7 +9,7 @@ import useBoolean from "../../hooks/useBoolean";
 import SettingsIcon from "../../assets/imgs/settings.svg?react";
 import EditIcon from "../../assets/imgs/edit.svg?react";
 import { Tooltip } from "../ui/Tooltip";
-import { translation } from "../../visual-editor";
+import { FR, translation, VisualEditor } from "../../visual-editor";
 import { BlockConfig } from "./BlockConfig";
 import { useToast } from "../ui/Toast";
 
@@ -31,6 +31,11 @@ export const SidebarBlock = memo(function SidebarBlock({
         useBoolean(false);
 
     const blockDefinition = useBlockDefinition(name);
+    useEffect(() => {
+        if (!blockDefinition) {
+            console.warn(`Block "${name}" is not registered in the editor.`);
+        }
+    }, [blockDefinition, name]);
     const {
         removeData,
         setFocusIndex,
@@ -90,7 +95,7 @@ export const SidebarBlock = memo(function SidebarBlock({
                 }}
                 className='group w-full flex justify-start gap-2 w-full cursor-pointer flex-items-center ml-auto'>
                 <h2 className='font-bold text-5 mr-auto'>
-                    {blockDefinition?.label}
+                    {blockDefinition?.label ?? name}
                 </h2>
                 {canDelete && (
                     <Tooltip axis='y' text={translation("deleteComponent")}>
@@ -150,13 +155,23 @@ export const SidebarBlock = memo(function SidebarBlock({
                 <BlockConfig id={id} onUpdate={onUpdate} />
             )}
 
-            <FieldsRenderer
-                isVisible={!isCollapsed && !settingsOpened}
-                onUpdate={onUpdate}
-                dataPath={`${id}`}
-                id={id}
-                fields={blockDefinition!.fields ?? []}
-            />
+            {blockDefinition ? (
+                <FieldsRenderer
+                    isVisible={!isCollapsed && !settingsOpened}
+                    onUpdate={onUpdate}
+                    dataPath={`${id}`}
+                    id={id}
+                    fields={blockDefinition.fields}
+                />
+            ) : (
+                !isCollapsed &&
+                !settingsOpened && (
+                    <p role='alert'>
+                        {VisualEditor.lang.unknownComponent ??
+                            FR.unknownComponent}
+                    </p>
+                )
+            )}
 
             {allowAdd && <ButtonAddComponent blockId={id} />}
         </div>

@@ -1,12 +1,109 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { BlocksLibrary } from "./blocksLibrary/BlocksLibrary";
 import Preview from "./preview/Preview";
 import { Sidebar } from "./sidebar/Sidebar";
+import { ToastProvider, useToast } from "./ui/Toast";
+import { useEditorContext } from "../Store";
+import { FR, VisualEditor } from "../visual-editor";
 import EditIcon from "../assets/imgs/edit.svg?react";
 import PreviewIcon from "../assets/imgs/preview.svg?react";
 
 export function Layout({ visible = true }: { visible?: boolean }) {
     const [previewVisible, setPreviewVisible] = useState(false);
+    const [externalRoot, setExternalRoot] = useState<HTMLElement | null>(null);
+    const [deviceIndex, setDeviceIndex] = useState(() => {
+        const index = VisualEditor.devices.findIndex(
+            (device) => device.default,
+        );
+        return index < 0 ? 0 : index;
+    });
+    const externalWindow = useRef<Window | null>(null);
+    const { rootElement } = useEditorContext();
+    const { addToast } = useToast();
+    const label = (key: string) => VisualEditor.lang[key] ?? FR[key];
+
+    const restorePreview = () => {
+        const popup = externalWindow.current;
+        externalWindow.current = null;
+        setExternalRoot(null);
+        if (popup && !popup.closed) popup.close();
+    };
+
+    const openExternalPreview = () => {
+        if (externalWindow.current && !externalWindow.current.closed) {
+            externalWindow.current.focus();
+            return;
+        }
+
+        let popup: Window | null = null;
+        try {
+            popup = window.open("", "_blank", "popup,width=1200,height=800");
+            if (!popup) throw new Error("Popup blocked");
+            const doc = popup.document;
+            doc.title = label("externalPreviewTitle");
+            const base = doc.createElement("base");
+            base.href = rootElement.ownerDocument.baseURI;
+            doc.head.appendChild(base);
+            rootElement.ownerDocument.head
+                .querySelectorAll('style, link[rel="stylesheet"]')
+                .forEach((style) =>
+                    doc.head.appendChild(style.cloneNode(true)),
+                );
+            doc.documentElement.style.height = "100%";
+            doc.body.style.cssText = "height:100%;margin:0";
+            const root = doc.createElement("div");
+            root.className = "ve-editor-element";
+            const baseSize = rootElement.ownerDocument.defaultView
+                ?.getComputedStyle(rootElement)
+                .getPropertyValue("--ve-rem");
+            if (baseSize) root.style.setProperty("--ve-rem", baseSize);
+            root.style.height = "100%";
+            doc.body.appendChild(root);
+            externalWindow.current = popup;
+            const openedWindow = popup;
+            popup.addEventListener(
+                "pagehide",
+                () => {
+                    if (externalWindow.current === openedWindow) {
+                        externalWindow.current = null;
+                        setExternalRoot(null);
+                        if (!openedWindow.closed) openedWindow.close();
+                    }
+                },
+                { once: true },
+            );
+            setExternalRoot(root);
+            popup.focus();
+        } catch (error) {
+            externalWindow.current = null;
+            setExternalRoot(null);
+            popup?.close();
+            console.error("Unable to open external preview:", error);
+            addToast({
+                title: label("externalPreviewTitle"),
+                message: label("externalPreviewError"),
+                type: "error",
+            });
+        }
+    };
+
+    useEffect(() => {
+        if (!visible) restorePreview();
+    }, [visible]);
+
+    useEffect(() => {
+        const close = () => {
+            const popup = externalWindow.current;
+            externalWindow.current = null;
+            if (popup && !popup.closed) popup.close();
+        };
+        window.addEventListener("pagehide", close);
+        return () => {
+            window.removeEventListener("pagehide", close);
+            close();
+        };
+    }, []);
 
     const [isResizing, setIsResizing] = useState(false);
 
@@ -25,8 +122,41 @@ export function Layout({ visible = true }: { visible?: boolean }) {
 
             <div
                 className={`${isResizing ? "pointer-events-none" : ""} w-full h-full max-md:col-start-1 max-md:row-start-1 ${!previewVisible ? "max-md:opacity-0 max-md:pointer-events-none" : "max-md:opacity-100"} transition-[opacity] duration-200 bg-ve-light`}>
-                <Preview />
+                {externalRoot ? (
+                    <div className='h-full flex flex-col items-center justify-center gap-4'>
+                        <p>{label("externalPreviewActive")}</p>
+                        <button
+                            type='button'
+                            className='btn btn-ve-primary'
+                            onClick={openExternalPreview}>
+                            {label("focusExternalPreview")}
+                        </button>
+                        <button
+                            type='button'
+                            className='btn btn-ve-primary'
+                            onClick={restorePreview}>
+                            {label("restorePreview")}
+                        </button>
+                    </div>
+                ) : (
+                    <Preview
+                        selectedIndex={deviceIndex}
+                        onDeviceChange={setDeviceIndex}
+                        onOpenExternal={openExternalPreview}
+                    />
+                )}
             </div>
+            {externalRoot &&
+                createPortal(
+                    <ToastProvider>
+                        <Preview
+                            external
+                            selectedIndex={deviceIndex}
+                            onDeviceChange={setDeviceIndex}
+                        />
+                    </ToastProvider>,
+                    externalRoot,
+                )}
             <Sizer
                 onResize={setSizerValue}
                 onMouseDown={() => setIsResizing(true)}

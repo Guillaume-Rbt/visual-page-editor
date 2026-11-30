@@ -7,7 +7,7 @@ export function component({
     html: initial,
     data,
 }: {
-    html: string;
+    html?: string;
     data: ComponentValue;
 }) {
     const { previewUrl } = useEditorContext();

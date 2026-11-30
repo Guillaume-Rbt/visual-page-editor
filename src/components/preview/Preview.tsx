@@ -1,21 +1,31 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useEditorContext, useDataGetter, usePartialStore } from "../../Store";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEditorContext, useDataGetter } from "../../Store";
 import useBoolean from "../../hooks/useBoolean";
 import { Loader } from "../ui/Loader";
 import { PreviewBlocks } from "./PreviewBlocks";
 import { createPortal } from "react-dom";
 import { ComponentValue, Device } from "../../types";
-import { useAsync } from "../../hooks/useAsync";
-import { translation, VisualEditor } from "../../visual-editor";
+import { FR, translation, VisualEditor } from "../../visual-editor";
 import { getScale } from "../../utils/utils";
 import DesktopIcon from "../../assets/imgs/desktop.svg?react";
 import TabletPortraitIcon from "../../assets/imgs/tablet-landscape.svg?react";
 import TabletLandscapeIcon from "../../assets/imgs/tablet-portrait.svg?react";
 import MobilePortraitIcon from "../../assets/imgs/mobile-landscape.svg?react";
 import MobileLandscapeIcon from "../../assets/imgs/mobile-portrait.svg?react";
+import ExternalWindowIcon from "../../assets/imgs/external-window.svg?react";
 import { Tooltip } from "../ui/Tooltip";
 
-export default function Preview() {
+export default function Preview({
+    selectedIndex,
+    onDeviceChange,
+    onOpenExternal,
+    external = false,
+}: {
+    selectedIndex: number;
+    onDeviceChange: (index: number) => void;
+    onOpenExternal?: () => void;
+    external?: boolean;
+}) {
     const getData = useDataGetter();
     const { previewUrl } = useEditorContext();
     const data = useRef<ComponentValue[]>([]);
@@ -24,7 +34,7 @@ export default function Preview() {
     const root = useRef<HTMLDivElement>(null);
     const frameWrapper = useRef<HTMLDivElement>(null);
     const currentDevice = useRef<Device | null>(null);
-    const initHTML = useRef({});
+    const initHTML = useRef<Record<string, string>>({});
     const [loaded, setLoadedTrue, setLoadedFalse] = useBoolean(false);
 
     const handleDeviceChange = (device: Device) => {
@@ -50,7 +60,7 @@ export default function Preview() {
     };
 
     useLayoutEffect(() => {
-        if (!frameWrapper.current || !iframe.current) return;
+        if (external || !frameWrapper.current || !iframe.current) return;
 
         const observer = new ResizeObserver(() => {
             if (currentDevice.current) {
@@ -62,32 +72,37 @@ export default function Preview() {
         observer.observe(iframe.current);
 
         return () => observer.disconnect();
-    }, []);
+    }, [external]);
 
-    const requestId = useRef(0);
-
-    useAsync(async () => {
-        const id = ++requestId.current;
+    useEffect(() => {
+        const controller = new AbortController();
         htmlAdded.current = false;
         setLoadedFalse();
         data.current = getData();
-        try {
-            const r = await fetch(previewUrl, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(data.current),
-            });
-            if (!r.ok || id !== requestId.current) return;
-            const html = await r.text();
-            if (id !== requestId.current) return;
-            iframe.current!.srcdoc = html;
-
-            htmlAdded.current = true;
-        } catch (e) {
-            console.error(`Preview unavailable (${previewUrl}):`, e);
-        }
+        const load = async () => {
+            try {
+                const r = await fetch(previewUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data.current),
+                    signal: controller.signal,
+                });
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                const html = await r.text();
+                if (controller.signal.aborted || !iframe.current) return;
+                htmlAdded.current = true;
+                iframe.current.srcdoc = html;
+            } catch (error) {
+                if (!controller.signal.aborted) {
+                    console.error(
+                        `Preview unavailable (${previewUrl}):`,
+                        error,
+                    );
+                }
+            }
+        };
+        void load();
+        return () => controller.abort();
     }, [previewUrl]);
 
     const onLoad = async () => {
@@ -104,12 +119,16 @@ export default function Preview() {
         ) as HTMLDivElement | null;
         if (!componentsRoot) return;
         root.current = componentsRoot;
-        initHTML.current = Array.from(componentsRoot.children).reduce(
-            (acc, c, i) => {
-                return { ...acc, [data.current[i]!._id]: c.outerHTML };
-            },
-            {},
-        );
+        const latestData = getData();
+        initHTML.current = Array.from(componentsRoot.children).reduce<
+            Record<string, string>
+        >((acc, c, i) => {
+            const initial = data.current[i];
+            if (initial && latestData.some((block) => block === initial)) {
+                acc[initial._id] = c.outerHTML;
+            }
+            return acc;
+        }, {});
 
         const style = iFrameDoc.createElement("style");
         //style.textContent = unoCss;
@@ -119,15 +138,46 @@ export default function Preview() {
     };
 
     return (
-        <div className='md:w-[calc(100%_-_2_*var(--spacing))] h-full flex flex-col md-left-2 relative'>
-            <PreviewSize onChange={handleDeviceChange}></PreviewSize>
+        <div
+            className={`${external ? "w-full" : "md:w-[calc(100%_-_2_*var(--spacing))] md-left-2"} h-full flex flex-col relative`}>
+            {!external && (
+                <div className='flex items-center'>
+                    <PreviewSize
+                        selectedIndex={selectedIndex}
+                        onSelect={onDeviceChange}
+                        onChange={handleDeviceChange}
+                    />
+                    {onOpenExternal && (
+                        <Tooltip
+                            text={
+                                VisualEditor.lang.openExternalPreview ??
+                                FR.openExternalPreview
+                            }>
+                            <button
+                                type='button'
+                                aria-label={
+                                    VisualEditor.lang.openExternalPreview ??
+                                    FR.openExternalPreview
+                                }
+                                className='px-4 py-2 text-5 cursor-pointer'
+                                onClick={onOpenExternal}>
+                                <ExternalWindowIcon aria-hidden='true' />
+                            </button>
+                        </Tooltip>
+                    )}
+                </div>
+            )}
             {!loaded && <Loader />}
             <div
                 className={`relative w-full h-1 grow-1 flex items-center justify-center transition-opacity ${!loaded ? "opacity-0" : "opacity-100"} overflow-hidden  bg-ve-primary/2`}
                 ref={frameWrapper}>
                 <iframe
                     onLoad={onLoad}
-                    className={`h-full top-0 left-0 w-full transition-all outline-.3 outline-solid outline-ve-dark/5 shadow-lg max-md:w-full! max-md:h-full! max-md:scale-100! max-md:translate-x-0! max-md:translate-y-0!`}
+                    className={
+                        external
+                            ? "h-full w-full border-0"
+                            : "h-full top-0 left-0 w-full transition-all outline-.3 outline-solid outline-ve-dark/5 shadow-lg max-md:w-full! max-md:h-full! max-md:scale-100! max-md:translate-x-0! max-md:translate-y-0!"
+                    }
                     ref={iframe}></iframe>
                 {loaded &&
                     createPortal(
@@ -152,22 +202,25 @@ const DevicesIcons = {
     },
 };
 
-function PreviewSize({ onChange }: { onChange: (device: Device) => void }) {
-    const [selectedIndex, setSelectedIndex] = useState(() => {
-        const index =
-            VisualEditor.devices.findIndex((d) => d.default === true) || 0;
-        return index;
-    });
+function PreviewSize({
+    selectedIndex,
+    onSelect,
+    onChange,
+}: {
+    selectedIndex: number;
+    onSelect: (index: number) => void;
+    onChange: (device: Device) => void;
+}) {
     const devices = VisualEditor.devices;
 
     const handleChange = (index: number) => {
-        setSelectedIndex(index);
+        onSelect(index);
         onChange(devices[index]);
     };
 
     useEffect(() => {
-        handleChange(selectedIndex); // Set initial device size on mount
-    }, []);
+        onChange(devices[selectedIndex]);
+    }, [selectedIndex]);
 
     return (
         <div className='flex w-full justify-center max-md:hidden'>

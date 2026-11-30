@@ -31,7 +31,7 @@ export type ValueFieldOptions<Value> = FieldProps & {
 };
 
 export interface FieldOptions {
-    label?: FieldOptionValue<string>;
+    label?: FieldOptionValue<string | undefined>;
     defaultValue?: any;
     enabled?: FieldOptionValue<boolean>;
     [key: string]: any;

@@ -11,6 +11,6 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src", "vite-env.d.ts"]
+  "include": ["src", "demo", "vite-env.d.ts"]
 }
 

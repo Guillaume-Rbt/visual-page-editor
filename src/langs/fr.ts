@@ -10,6 +10,13 @@ export const fr: Translation = {
     selectSlotComponent: "Sélectionner un composant",
     width: "Largeur",
     height: "Hauteur",
+    openExternalPreview: "Ouvrir l'aperçu dans une fenêtre externe",
+    focusExternalPreview: "Afficher la fenêtre d'aperçu",
+    restorePreview: "Rapatrier l'aperçu",
+    externalPreviewActive: "L'aperçu est ouvert dans une fenêtre externe.",
+    externalPreviewError:
+        "Impossible d'ouvrir l'aperçu. Vérifiez que les fenêtres contextuelles sont autorisées.",
+    externalPreviewTitle: "Aperçu",
     orientation: "Orientation",
     desktop: "Ordinateur",
     tablet: "Tablette",
@@ -55,6 +62,7 @@ export const fr: Translation = {
     searchComponentPlaceholder: "Rechercher un composant...",
     closeEditor: "Fermer l'éditeur",
     noComponents: "Aucun composant",
+    unknownComponent: "Ce composant n'est pas enregistré dans l'éditeur.",
     personnalCSS: "CSS personnalisé",
     editComponent: "Modifier le composant",
     settingsComponent: "Paramètres",
@@ -65,7 +73,4 @@ export const fr: Translation = {
     deletionInProgress: "Suppression en cours",
     cancelDeletion: "Annuler la suppression",
     copyToClipboard: "Copier le code de la page<br>dans le presse-papiers",
-
-    heroCategory: "Hero",
-    contentCategory: "Contenu",
 };

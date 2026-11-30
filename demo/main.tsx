@@ -40,8 +40,6 @@ filesManager.defineElement();
 
 const visualEditor = new VisualEditor();
 
-visualEditor.defineElement("ve-editor");
-
 const fmElement = document.querySelector(
     "files-manager",
 ) as FilesManagerElement;
@@ -343,6 +341,8 @@ visualEditor
             }),
         ],
     });
+
+visualEditor.defineElement("ve-editor");
 
 const displayEditor = document.querySelector("#display-editor");
 

@@ -13,6 +13,7 @@ Fastify/Edge demonstration server.
 - Searchable block library organized into categories
 - Block editing, insertion, deletion, and drag-and-drop reordering
 - Responsive previews using configurable device sizes
+- A detachable preview window synchronized with the editor
 - JSON output stored in a hidden form field
 - Text, rich HTML, number, color, file, select, radio, range, checkbox,
   repeater, and slot fields
@@ -89,6 +90,12 @@ any saved visibility state.
 The preview URL receives either a single `{ _name, _id, data }` block or the
 complete block array as a JSON POST request and must return HTML. See
 `server/server.ts` for a Fastify and Edge implementation.
+
+Use the preview toolbar to open the preview in a separate window or tab. It
+fills that window and shares the editor's live data and block controls. Device
+size controls remain in the editor; closing the window restores the embedded
+preview. The external preview closes when the editor or its host page closes.
+If the browser blocks popups, allow them for the host page and retry.
 
 ## Shared and instance-specific blocks
 
