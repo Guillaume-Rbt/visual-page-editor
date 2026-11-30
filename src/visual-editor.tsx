@@ -267,9 +267,7 @@ class VisualEditor {
                         <EditorContextProvider
                             rootElement={this}
                             previewUrl={this.previewUrl}
-                            iconsUrl={
-                                this.getAttribute("iconsUrl") || "./icons"
-                            }
+                            iconsUrl={this.getAttribute("iconsUrl") || "/icons"}
                             blocks={this.editorInstance.blocks}
                             editorOptions={this.editorInstance.editorOptions}
                             data={this.data}

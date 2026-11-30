@@ -73,7 +73,7 @@ function ColorComponent({
                                     onClick={() => {
                                         onUpdate(c.value);
                                     }}
-                                    className={`w-5 h-5 rounded-1 overflow-hidden cursor-pointer border-1 border-solid border-ve-light/30`}
+                                    className={`w-5 h-5 rounded-1 overflow-hidden cursor-pointer border-1 border-solid border-ve-dark/30`}
                                     style={{
                                         background: getColor(c.value),
                                     }}>

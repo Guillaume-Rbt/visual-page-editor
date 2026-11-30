@@ -170,7 +170,7 @@ export function Select({
                             : `repeat(${layout.cols}, ${layout.width ?? "1fr"})`,
                     maxHeight: mHeight,
                 }}
-                className={`select-list overflow-auto gap-2 grid border-x-1 border-ve-dark/30  min-w-full  top-full left-0 bg-ve-light  z-10 px-2 ${isOpen ? "opacity-100 pointer-events-auto py-2 h-auto absolute border-y-1" : "opacity-0 pointer-events-none py-0  h-0 border-y-0"} ${mode == "menu" ? "absolute" : ""}`}>
+                className={`select-list overflow-auto gap-2 z-1000 grid border-x-1 border-ve-dark/30  min-w-full  top-full left-0 bg-ve-light  z-10 px-2 ${isOpen ? "opacity-100 pointer-events-auto py-2 h-auto absolute border-y-1" : "opacity-0 pointer-events-none py-0  h-0 border-y-0"} ${mode == "menu" ? "absolute" : ""}`}>
                 {options.map((option) => (
                     <div
                         key={option.value.toString()}
