@@ -11,6 +11,7 @@ import "virtual:uno.css";
 import { ToastProvider } from "./components/ui/Toast";
 import type { Root } from "react-dom/client";
 import { v4 as uuidv4 } from "uuid";
+import * as allTypes from "./types";
 
 const defaultDevices: Device[] = [
     { name: "Mobile", type: "mobile", size: [390, 900] },
@@ -304,7 +305,7 @@ function HiddenTextarea({ name = "content" }) {
 
 export { VisualEditor, sharedBlocks as blocks };
 export { defineField, translation, ref } from "./utils/utils";
-export type { DataRef, FieldData, FieldOptionValue } from "./types";
+export type * from "./types";
 export { FieldsRenderer } from "./components/sidebar/FieldsRenderer";
 export { FR };
 
