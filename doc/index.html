@@ -218,6 +218,7 @@ editor.defineElement("visual-editor");</code></pre>
                         </button>
                         <pre><code>&lt;form method="post"&gt;
     &lt;visual-editor
+        id="page-content-editor"
         name="content"
         shown="true"
         value="[]"
@@ -226,6 +227,22 @@ editor.defineElement("visual-editor");</code></pre>
     &lt;/visual-editor&gt;
 &lt;/form&gt;</code></pre>
                     </div>
+                    <p>
+                        L’état ouvert/fermé est mémorisé dans
+                        <code>sessionStorage</code> par URL et par élément,
+                        dans le même onglet.
+                        Chaque éditeur doit avoir un identifiant HTML unique
+                        et stable (<code>id</code>) pour restaurer correctement
+                        son état. L’identifiant <code>VisualEditor.id</code>
+                        est régénéré à chaque initialisation et ne peut pas
+                        identifier le même éditeur après un rechargement. Sans
+                        <code>id</code>, l’éditeur utilise l’attribut
+                        <code>name</code> et sa position parmi les éléments du
+                        même type ayant le même nom. Avec
+                        <code>shown="always"</code>, l’éditeur reste visible,
+                        le bouton de fermeture est masqué et l’état mémorisé
+                        est effacé.
+                    </p>
                     <div class="table-wrap">
                         <table>
                             <caption>
@@ -401,7 +418,20 @@ app.post("/preview", async (request, response) =&gt; {
                         <code>enabled: true</code> et fusionne les valeurs par
                         défaut. Toutes les options peuvent aussi être une
                         promesse, une fonction dérivée des données du block ou
-                        une référence créée avec <code>ref</code>.
+                        une référence créée avec <code>ref</code>. Le type
+                        exporté <code>FieldOptionValue&lt;T&gt;</code> décrit
+                        ces formes pour une valeur de type <code>T</code>.
+                    </p>
+                    <p>
+                        La fonction peut utiliser <code>data</code>, l’objet
+                        des valeurs du block, pour calculer la valeur de
+                        l’option. Une référence
+                        <code>ref&lt;T&gt;("nomDuField")</code> lit la valeur
+                        de la clé correspondante dans cet objet. Le type
+                        <code>T</code> indique le type attendu.
+                        <code>FieldData</code> est le type exporté de
+                        <code>data</code>. Ces options sont réévaluées lors du
+                        rendu du field.
                     </p>
                     <p>
                         Une fonction peut aussi retourner une promesse. Tant
@@ -452,8 +482,7 @@ app.post("/preview", async (request, response) =&gt; {
                                     <td><code>enabled</code></td>
                                     <td>
                                         <code
-                                            >boolean | (data) =&gt;
-                                            boolean</code
+                                            >FieldOptionValue&lt;boolean&gt;</code
                                         >
                                     </td>
                                     <td>
@@ -471,6 +500,11 @@ app.post("/preview", async (request, response) =&gt; {
                         <pre><code>Text("buttonLabel", {
     label: "Libellé",
     enabled: (data) =&gt; data.showButton,
+});
+
+Text("buttonUrl", {
+    label: "URL",
+    enabled: (data) =&gt; data.showButton &amp;&amp; data.buttonUrl !== "",
 });
 
 Repeater("items", {

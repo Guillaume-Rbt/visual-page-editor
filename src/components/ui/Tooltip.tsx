@@ -8,7 +8,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import useBoolean from "../../hooks/useBoolean";
-import { useEditorContext, usePartialStore } from "../../Store";
+import { useEditorContext } from "../../Store";
+import { events } from "../../utils/events";
 
 type TooltipPos = "top" | "bottom" | "left" | "right";
 type TooltipAxis = "y" | "x";
@@ -44,8 +45,8 @@ export function Tooltip({
     const to = useRef(null as number | null);
 
     useEffect(() => {
-        document.addEventListener("mousewheel", hide);
-        return () => document.removeEventListener("mousewheel", hide);
+        document.addEventListener(events.SCROLL, hide);
+        return () => document.removeEventListener(events.SCROLL, hide);
     }, []);
 
     return (

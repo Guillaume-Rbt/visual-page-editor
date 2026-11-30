@@ -4,10 +4,21 @@ import { FunctionComponent } from "react";
  * A reference to a sibling data field resolved at render time.
  * Use the `ref<T>(key)` helper to create one.
  */
+declare const dataRefValue: unique symbol;
+
 export type DataRef<T> = {
     readonly __isDataRef: true;
     readonly key: string;
+    readonly [dataRefValue]: T;
 };
+
+export type FieldData = Record<string, any>;
+
+export type FieldOptionValue<Value> =
+    | Value
+    | Promise<Awaited<Value>>
+    | DataRef<NonNullable<Value>>
+    | ((data: FieldData) => Value | Promise<Awaited<Value>>);
 
 export interface FieldProps {
     description?: string;
@@ -20,9 +31,9 @@ export type ValueFieldOptions<Value> = FieldProps & {
 };
 
 export interface FieldOptions {
-    label?: string;
+    label?: FieldOptionValue<string>;
     defaultValue?: any;
-    enabled?: boolean | ((data: Record<string, any>) => boolean);
+    enabled?: FieldOptionValue<boolean>;
     [key: string]: any;
 }
 
@@ -34,9 +45,13 @@ export type ComponentDefinition = {
     category?: string;
 };
 
-export type FieldDefinition<Options extends FieldOptions, Value = any> = {
+export type FieldDefinition<
+    Options extends FieldOptions,
+    Value = any,
+    InputOptions = Options,
+> = {
     name: string;
-    options: Options;
+    options: InputOptions;
     render: FieldComponent<Options, Value>;
 };
 

@@ -1,4 +1,5 @@
 import { ComponentDefinition, ComponentValue, Device } from "./types";
+import { events } from "./utils/events";
 import { createRoot } from "react-dom/client";
 import { VisualEditor as VisualEditorComponent } from "./VisualEditor";
 import { EditorContextProvider, usePartialStore } from "./Store";
@@ -17,6 +18,59 @@ const defaultDevices: Device[] = [
 ];
 
 const sharedBlocks: ComponentDefinition[] = [];
+
+const SHOWN_STORAGE_PREFIX = "visual-editor:shown";
+const LEGACY_SHOWN_STORAGE_KEY = "shown";
+
+function getPageUrl(): string {
+    return [
+        window.location.origin,
+        window.location.pathname,
+        window.location.search,
+    ].join("");
+}
+
+function clearShownStateForOtherPages(): void {
+    const namespacePrefix = `${SHOWN_STORAGE_PREFIX}:`;
+    const currentPageUrl = encodeURIComponent(getPageUrl());
+    const currentPagePrefix = `${namespacePrefix}${currentPageUrl}:`;
+    const storage = window.sessionStorage;
+
+    for (let index = storage.length - 1; index >= 0; index--) {
+        const key = storage.key(index);
+        if (
+            key?.startsWith(namespacePrefix) &&
+            !key.startsWith(currentPagePrefix)
+        ) {
+            storage.removeItem(key);
+        }
+    }
+}
+
+function getShownStorageKey(element: HTMLElement): string {
+    const identityType = element.id ? "id" : "name";
+    const identity = element.id || element.getAttribute("name") || "content";
+    const root = element.getRootNode() as Document | ShadowRoot;
+    const occurrence = Array.from(root.querySelectorAll(element.localName))
+        .filter((candidate) => {
+            const candidateIdentityType = candidate.id ? "id" : "name";
+            const candidateIdentity =
+                candidate.id || candidate.getAttribute("name") || "content";
+            return (
+                candidateIdentityType === identityType &&
+                candidateIdentity === identity
+            );
+        })
+        .indexOf(element);
+    return [
+        SHOWN_STORAGE_PREFIX,
+        encodeURIComponent(getPageUrl()),
+        encodeURIComponent(element.localName),
+        identityType,
+        encodeURIComponent(identity),
+        occurrence,
+    ].join(":");
+}
 
 const isValidData = (data: any): data is ComponentValue[] => {
     return (
@@ -101,6 +155,9 @@ class VisualEditor {
             previewUrl = "/preview";
             pasteData = false;
             editorInstance = instance;
+            private get shownStorageKey() {
+                return getShownStorageKey(this);
+            }
 
             static get observedAttributes() {
                 // HTML attribute names are lowercased, camelCase entries never match
@@ -129,13 +186,17 @@ class VisualEditor {
                 }
 
                 document.addEventListener(
-                    "paste",
+                    events.PASTE,
                     this.handlePasteData.bind(this),
                 );
-                document.addEventListener("copy", (event) => {
+                document.addEventListener(events.COPY, (event) => {
                     this.pasteData = false;
                 });
-                window.sessionStorage.removeItem("shown");
+                window.sessionStorage.removeItem(LEGACY_SHOWN_STORAGE_KEY);
+                clearShownStateForOtherPages();
+                if (this.getAttribute("shown") === "always") {
+                    window.sessionStorage.removeItem(this.shownStorageKey);
+                }
                 this.render();
             }
 
@@ -161,7 +222,7 @@ class VisualEditor {
                 oldValue: string,
                 newValue: string,
             ) {
-                if (oldValue == newValue) {
+                if (oldValue == newValue || !this.isConnected) {
                     return;
                 }
                 switch (name) {
@@ -170,11 +231,16 @@ class VisualEditor {
                             this.getAttribute("previewUrl") ?? "/preview";
                         break;
                     case "shown":
-                        if (this.getAttribute("shown") === "always") return;
-                        window.sessionStorage.setItem(
-                            "shown",
-                            this.getAttribute("shown") ?? "false",
-                        );
+                        if (newValue === "always") {
+                            window.sessionStorage.removeItem(
+                                this.shownStorageKey,
+                            );
+                        } else {
+                            window.sessionStorage.setItem(
+                                this.shownStorageKey,
+                                newValue ?? "false",
+                            );
+                        }
                         break;
                 }
 
@@ -187,8 +253,11 @@ class VisualEditor {
                 }
 
                 const shown =
-                    window.sessionStorage.getItem("shown") ??
-                    this.getAttribute("shown");
+                    this.getAttribute("shown") === "always"
+                        ? "always"
+                        : (window.sessionStorage.getItem(
+                              this.shownStorageKey,
+                          ) ?? this.getAttribute("shown"));
 
                 const isShown = shown === "true" || shown === "always";
 
@@ -235,6 +304,7 @@ function HiddenTextarea({ name = "content" }) {
 
 export { VisualEditor, sharedBlocks as blocks };
 export { defineField, translation, ref } from "./utils/utils";
+export type { DataRef, FieldData, FieldOptionValue } from "./types";
 export { FieldsRenderer } from "./components/sidebar/FieldsRenderer";
 export { FR };
 

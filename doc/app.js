@@ -35,6 +35,8 @@ const english = new Map(
         "Pour travailler directement depuis le dépôt :":
             "To work directly from the repository:",
         "Styles requis.": "Required styles.",
+        "une seule fois dans votre point d’entrée.":
+            "once in your entry point.",
         Importez: "Import",
         "la classe, les fields et la feuille de style.":
             "the class, fields, and stylesheet.",
@@ -57,6 +59,22 @@ const english = new Map(
             "Initial JSON block array. It must be valid JSON.",
         "L’éditeur est visible uniquement quand la valeur vaut exactement":
             "The editor is visible only when the value is exactly",
+        "affiche l’éditeur avec un bouton pour le fermer.":
+            "displays the editor with a close button.",
+        "L’état ouvert/fermé est mémorisé dans":
+            "The open/closed state is stored in",
+        "par URL et par élément, dans le même onglet. Chaque éditeur doit avoir un identifiant HTML unique et stable (":
+            "for the page URL and element in the same tab. Each editor needs a unique, stable HTML identifier (",
+        ") pour restaurer correctement son état. L’identifiant":
+            ") to restore its state reliably. The identifier",
+        "est régénéré à chaque initialisation et ne peut pas identifier le même éditeur après un rechargement. Sans":
+            "is regenerated on every initialization and cannot identify the same editor after a reload. Without",
+        ", l’éditeur utilise l’attribut":
+            ", the editor uses the attribute",
+        "et sa position parmi les éléments du même type ayant le même nom. Avec":
+            "and its position among elements with the same custom element tag and name. With",
+        ", l’éditeur reste visible, le bouton de fermeture est masqué et l’état mémorisé est effacé.":
+            ", the editor remains visible, the close button is hidden, and the saved state is cleared.",
         masqué: "hidden",
         "URL appelée en POST pour rendre un block ou la page complète.":
             "URL called with POST to render one block or the complete page.",
@@ -71,9 +89,12 @@ const english = new Map(
         Aperçu: "Preview",
         "Implémenter l’endpoint de rendu": "Implement the rendering endpoint",
         "L’éditeur envoie du JSON avec": "The editor sends JSON using",
+        ". Une requête de block contient un objet ; une requête de page contient le tableau complet. La réponse attendue est du HTML.":
+            ". A block request contains one object; a page request contains the complete array. The expected response is HTML.",
         "Une requête de block contient un objet ; une requête de page contient le tableau complet. La réponse attendue est du HTML.":
             "A block request contains one object; a page request contains the complete array. The expected response is HTML.",
         Sécurité: "Security",
+        "Sécurité.": "Security.",
         "Le field": "The",
         "produit du HTML. Assainissez-le côté serveur selon votre politique avant de l’afficher sur un site public.":
             "field produces HTML. Sanitize it on the server according to your policy before displaying it on a public website.",
@@ -93,10 +114,24 @@ const english = new Map(
         Défaut: "Default:",
         Configuration: "Configuration",
         "Options communes aux fields": "Options shared by fields",
+        "et fusionne les valeurs par défaut. Toutes les options peuvent aussi être une promesse, une fonction dérivée des données du block ou une référence créée avec":
+            "and merges default values. Every option may also be a promise, a function derived from block data, or a reference created with",
         "ajoute automatiquement": "automatically adds",
-        "et fusionne les valeurs par défaut. Toutes les options peuvent aussi être une promesse, une fonction dérivée des données du block ou":
-            "and merges default values. Every option may also be a promise, a function derived from block data, or",
-        "une référence créée avec": "a reference created with",
+        ". Le type exporté": ". The exported type",
+        "décrit ces formes pour une valeur de type":
+            " describes these forms for a value of type",
+        "La fonction peut utiliser":
+            "The function can use",
+        ", l’objet des valeurs du block, pour calculer la valeur de l’option. Une référence":
+            ", the block's data object, to compute the option value. A reference",
+        "lit la valeur de la clé correspondante dans cet objet. Le type":
+            " reads the value of the corresponding key in that object. The type",
+        "indique le type attendu.":
+            " indicates the expected value type.",
+        "est le type exporté de":
+            " is the exported type of",
+        ". Ces options sont réévaluées lors du rendu du field.":
+            ". These options are reevaluated when the field is rendered.",
         Comportement: "Behavior",
         "Libellé visible. Requis par la majorité des fields, parfois fourni par défaut à":
             "Visible label. Required by most fields and sometimes defaulted to",
@@ -111,6 +146,51 @@ const english = new Map(
         "Désactive visuellement et fonctionnellement le field si faux.":
             "Visually and functionally disables the field when false.",
         "dépend du field": "depends on the field",
+        "avec": "with",
+        "03 — Aperçu": "03 — Preview",
+        ". Défaut :": ". Default:",
+        "Défaut :": "Default:",
+        "06 — Référence": "06 — Reference",
+        "Si la valeur enregistrée est absente, le contrôle affiche":
+            "If the stored value is absent, the control displays",
+        "si elle est finie, sinon": "if it is finite; otherwise",
+        ", défaut": ", default",
+        ". La valeur n’est modifiée que si le résultat n’est pas nul.":
+            ". The value changes only if the result is not null.",
+        ", une fonction de l’état ou": ", a state function, or",
+        ". Raccourcis avec valeurs prédéfinies :":
+            ". Shortcuts with predefined values:",
+        ". Listes personnalisées :": ". Custom lists:",
+        ", ou texte contenant": ", or text containing",
+        "; par défaut une colonne égale par field.":
+            "; by default, one equal column per field.",
+        ". Pour un field contenant":
+            ". For a field containing",
+        "sans valeur par défaut explicite, la factory construit l’objet initial à partir des valeurs par défaut enfants.":
+            "without an explicit default value, the factory builds the initial object from the child default values.",
+        ". Créez un objet complet en partant de cette base, surchargez les libellés voulus et passez-le au constructeur. Les clés propres à votre projet sont autorisées et deviennent accessibles via":
+            ". Create a complete object from this base, override the labels you need, and pass it to the constructor. Project-specific keys are allowed and become available through",
+        "), une taille": "), a size",
+        ", une orientation facultative et éventuellement":
+            ", an optional orientation, and optionally",
+        "Options de gestion des blocks": "Block management options",
+        "Trois options du constructeur contrôlent ce que l’utilisateur peut faire, dans la sidebar comme dans l’aperçu.":
+            "Three constructor options control what the user can do, in both the sidebar and the preview.",
+        ", les blocks ne peuvent plus être déplacés (poignée de glisser-déposer et boutons monter/descendre masqués).":
+            ", blocks can no longer be moved (the drag handle and move up/down buttons are hidden).",
+        "Liste de noms de blocks obligatoires : ils ne peuvent pas être supprimés. S’ils sont absents de la valeur initiale, ils sont ajoutés automatiquement avec leurs valeurs par défaut. Un nom peut être répété pour exiger plusieurs instances (ex.":
+            "List of required block names: they cannot be deleted. If they are missing from the initial value, they are added automatically with their default values. A name can be repeated to require multiple instances (e.g.",
+        "). Les blocks du même type ajoutés ensuite via la bibliothèque restent supprimables.":
+            "). Blocks of the same type added later through the library can still be deleted.",
+        ", l’ajout de blocks est désactivé (bouton « Ajouter » et boutons d’insertion masqués).":
+            ", adding blocks is disabled (the Add button and insertion buttons are hidden).",
+        "L’éditeur est isolé du": "The editor is independent of",
+        "de la page hôte : toutes les tailles (texte, espacements, rayons…) sont calculées à partir d’une unité de base de":
+            "of the host page: all sizes (text, spacing, radii, etc.) are calculated from a base unit of",
+        ". Pour la modifier, utilisez": ". To change it, use",
+        "(nombre en pixels ou longueur CSS) dans le constructeur, ou en second argument de":
+            "(a number of pixels or any CSS length) in the constructor, or as the second argument to",
+        "09 — Données": "09 — Data",
         Référence: "Reference",
         "Filtrer les fields": "Filter fields",
         "Filtrer les fields…": "Filter fields…",

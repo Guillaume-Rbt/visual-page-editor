@@ -3,6 +3,7 @@ import ArrowIcon from "../../assets/imgs/arrow.svg?react";
 import useBoolean from "../../hooks/useBoolean";
 import { ComponentDefinition, DataAttributes } from "../../types";
 import { isHTMLElement } from "../../utils/utils";
+import { events } from "../../utils/events";
 
 type SelectRenderValue = React.ReactNode | HTMLElement;
 
@@ -82,14 +83,14 @@ export function Select({
         );
     }, [options, value]);
     const handleDocumentClick = useCallback(
-        (e: MouseEvent) => {
-            if (
-                isOpen &&
-                !(
-                    (e.target as HTMLElement).closest(".list-handler") ===
-                    handlerRef.current
-                )
-            ) {
+        (e: Event) => {
+            const target = e.target;
+            const insideHandler =
+                target instanceof Element
+                    ? target.closest(".list-handler") === handlerRef.current
+                    : false;
+
+            if (isOpen && !insideHandler) {
                 close();
             }
         },
@@ -103,8 +104,8 @@ export function Select({
 
     useLayoutEffect(() => {
         let ro = null as unknown as ResizeObserver;
-        document.addEventListener("click", handleDocumentClick);
-        document.addEventListener("contextmenu", handleDocumentClick);
+        document.addEventListener(events.CLICK_TOUCH, handleDocumentClick);
+        document.addEventListener(events.CONTEXTMENU, handleDocumentClick);
 
         if (listRef.current && handlerRef.current) {
             ro = new ResizeObserver(() => {

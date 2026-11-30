@@ -4,7 +4,9 @@ import {
     DataRef,
     FieldComponent,
     FieldDefinition,
+    FieldData,
     FieldOptions,
+    FieldOptionValue,
     FieldsdGroupDefinition,
     FieldsGroupComponent,
     Translation,
@@ -13,8 +15,8 @@ import {
 import { VisualEditor } from "../visual-editor";
 
 /** Creates a reference to a sibling data field. The value is resolved at render time. */
-export function ref<T>(key: string): DataRef<T> {
-    return { __isDataRef: true, key };
+export function ref<T = unknown>(key: string): DataRef<T> {
+    return { __isDataRef: true, key } as DataRef<T>;
 }
 
 /** Returns true if the value is a Promise or any thenable. */
@@ -41,32 +43,31 @@ type OptionalDefaultKeys<
     Defaults extends Partial<Options>,
 > = Extract<keyof Options, keyof Defaults>;
 
-type MaybeAsync<T> = T | Promise<Awaited<T>>;
-
-type MaybeDataRef<T> =
-    | MaybeAsync<T>
-    | DataRef<NonNullable<T>>
-    | ((data: Record<string, any>) => MaybeAsync<T>);
-
 type WithDataRefs<T> = {
-    [K in keyof T]: MaybeDataRef<T[K]>;
+    [K in keyof T]: FieldOptionValue<T[K]>;
 };
 
 type FieldInputOptions<
     Options extends FieldOptions,
     Defaults extends Partial<Options>,
 > = WithDataRefs<
-    Omit<Options, OptionalDefaultKeys<Options, Defaults>> &
-    Partial<Pick<Options, OptionalDefaultKeys<Options, Defaults>>> &
-    Pick<FieldOptions, "enabled">
->;
+    Omit<Options, "enabled" | OptionalDefaultKeys<Options, Defaults>> &
+    Partial<
+        Pick<
+            Options,
+            Exclude<OptionalDefaultKeys<Options, Defaults>, "enabled">
+        >
+    >
+> & {
+    enabled?: FieldOptionValue<boolean>;
+};
 
 type MergedFieldOptions<
     Options extends FieldOptions,
     Defaults extends Partial<Options>,
 > = Omit<Options, OptionalDefaultKeys<Options, Defaults>> &
     Required<Pick<Options, OptionalDefaultKeys<Options, Defaults>>> & {
-        enabled: NonNullable<FieldOptions["enabled"]>;
+        enabled: boolean;
     };
 
 export function defineField<
@@ -80,7 +81,11 @@ export function defineField<
     return (
         name: string,
         options = {} as FieldInputOptions<Options, Defaults>,
-    ): FieldDefinition<MergedFieldOptions<Options, Defaults>, Value> => {
+    ): FieldDefinition<
+        MergedFieldOptions<Options, Defaults>,
+        Value,
+        FieldInputOptions<Options, Defaults>
+    > => {
         const { defaultOptions } = args;
         const optionsWithFields = options as unknown as OptionsWithFields;
         const defaultValue = optionsWithFields.fields &&
@@ -102,7 +107,7 @@ export function defineField<
         return {
             ...args,
             name,
-            options: mergedOptions as MergedFieldOptions<Options, Defaults>,
+            options: mergedOptions as FieldInputOptions<Options, Defaults>,
         };
     };
 }
