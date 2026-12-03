@@ -29,7 +29,8 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
     };
 
     const fields = Array.isArray(options.fields) ? options.fields : [];
-    const gridTemplate = options.columns ?? `repeat(${fields.length}, minmax(0, 1fr))`;
+    const gridTemplate =
+        options.columns ?? `repeat(${fields.length}, minmax(0, 1fr))`;
 
     return (
         <div className='flex flex-col gap-2'>
@@ -40,7 +41,7 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
             )}
             <div
                 style={{ gridTemplateColumns: `${gridTemplate}` }}
-                className={`grid w-full ${options.collapsed ? "gap-0" : "gap-2"}`}>
+                className={`row grid w-full ${options.collapsed ? "gap-0" : "gap-2"}`}>
                 {fields.map((f) => {
                     return (
                         <div className='w-full min-w-0' key={f.name}>
@@ -67,4 +68,6 @@ const Component: FieldsGroupComponent<FieldArgs, ComponentValue["data"]> = ({
     return <RowComponent options={options} value={value} onChange={onChange} />;
 };
 
-export const Row = defineFieldsGroup<FieldArgs, ComponentValue["data"]>(Component);
+export const Row = defineFieldsGroup<FieldArgs, ComponentValue["data"]>(
+    Component,
+);
