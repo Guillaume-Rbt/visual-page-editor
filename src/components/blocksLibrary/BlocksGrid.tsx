@@ -9,7 +9,7 @@ export function BlocksGrid({ blocks }: { blocks: ComponentDefinition[] }) {
     );
 
     return (
-        <div className='grid  grid-cols-[repeat(auto-fit,minmax(170px,190px))]   gap-2 justify-start'>
+        <div className='grid  grid-cols-[repeat(auto-fill,minmax(120px,170px))]   gap-2 justify-between'>
             {blocks.map((block) => {
                 return (
                     <BlockItem
