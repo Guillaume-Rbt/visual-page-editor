@@ -12,13 +12,16 @@ function CheckboxComponent({
     label?: string;
 }) {
     const element = useRef(null as HTMLLabelElement | null);
-
+    const isRowElement = useRef(false);
     useLayoutEffect(() => {
         if (element.current) {
-            const isRowElement = element.current?.closest(".row") !== null;
-            if (isRowElement) {
+            isRowElement.current = element.current?.closest(".row") !== null;
+            if (isRowElement.current) {
                 const div = document.createElement("div");
+                div.classList.add("opacity-0");
+                div.innerText = "row";
                 element.current.parentElement?.parentElement?.prepend(div);
+                element.current.classList.add("translate-y--1");
             }
         }
     }, []);
