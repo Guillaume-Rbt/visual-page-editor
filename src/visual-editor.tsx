@@ -155,7 +155,8 @@ class VisualEditor {
             name = "content";
             previewUrl = "/preview";
             pasteData = false;
-            editorInstance = instance;
+            private initialized = false;
+            editorInstance = instance; = instance;
             private get shownStorageKey() {
                 return getShownStorageKey(this);
             }
@@ -199,6 +200,7 @@ class VisualEditor {
                     window.sessionStorage.removeItem(this.shownStorageKey);
                 }
                 this.render();
+                this.initialized = true;
             }
 
             async handlePasteData() {
@@ -223,7 +225,9 @@ class VisualEditor {
                 oldValue: string,
                 newValue: string,
             ) {
-                if (oldValue == newValue || !this.isConnected) {
+                // The initial markup attributes fire this callback before connectedCallback;
+                // they must not overwrite the state saved in sessionStorage.
+                if (oldValue == newValue || !this.isConnected || !this.initialized) {
                     return;
                 }
                 switch (name) {
