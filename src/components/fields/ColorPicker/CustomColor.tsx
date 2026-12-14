@@ -424,11 +424,12 @@ export function ColorPicker({ value, onChange }: Props) {
         drawColorArea();
     }, [hue]);
 
-    // rgb n'a pas de canal alpha : bascule vers rgba dès que l'opacité change
+    // les formats sans canal alpha basculent vers leur variante alpha dès que l'opacité change
     useEffect(() => {
-        if (format === "rgb" && alpha !== 1) {
-            setFormat("rgba");
-        }
+        if (alpha === 1) return;
+        if (format === "rgb") setFormat("rgba");
+        else if (format === "hex") setFormat("hexa");
+        else if (format === "hsl") setFormat("hsla");
     }, [alpha, format]);
 
     useEffect(() => {
@@ -443,6 +444,19 @@ export function ColorPicker({ value, onChange }: Props) {
         const color = getFormattedColor();
 
         setInputValue(color);
+
+        // ne pas réémettre une valeur externe (ex: transparent) déjà reflétée par l'état
+        const external = parseColor(value);
+        const { r, g, b } = hsvToRgb(hue, saturation, brightness);
+        if (
+            external &&
+            external.r === r &&
+            external.g === g &&
+            external.b === b &&
+            Math.abs(external.a - alpha) < 0.01
+        ) {
+            return;
+        }
 
         onChange?.(color);
     }, [hue, saturation, brightness, alpha, format]);
@@ -639,7 +653,10 @@ export function ColorPicker({ value, onChange }: Props) {
                         setFormat(nextValue as ColorFormat);
                     }}
                     options={(Object.keys(FORMAT_LABELS) as ColorFormat[])
-                        .filter((f) => f !== "rgb" || alpha === 1)
+                        .filter(
+                            (f) =>
+                                alpha === 1 || !["rgb", "hex", "hsl"].includes(f),
+                        )
                         .map((f) => ({
                             value: f,
                             render: () => FORMAT_LABELS[f],

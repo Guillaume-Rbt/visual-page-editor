@@ -1,4 +1,5 @@
 import useBoolean from "../../hooks/useBoolean";
+import { useCallback, useEffect } from "react";
 import { FieldComponent, ValueFieldOptions } from "../../types";
 import { defineField } from "../../visual-editor";
 import { Field } from "./Field";
@@ -6,6 +7,7 @@ import TransparentIcon from "../../assets/imgs/transparent.svg?react";
 import { Tooltip } from "../ui/Tooltip";
 import { ColorPicker } from "./ColorPicker/CustomColor";
 import { debounce } from "../../utils/utils";
+import { events } from "../../utils/events";
 
 type FieldArgs = ValueFieldOptions<string> & {
     colors: string[] | { value: string; label: string }[];
@@ -45,6 +47,23 @@ function ColorComponent({
     const [opened, open, close, toggle] = useBoolean(false);
     useBoolean(false);
 
+    const onDocumentClick = useCallback(
+        (e: Event) => {
+            const target = e.target as HTMLElement;
+            if (!target.closest(".color-component")) {
+                close();
+            }
+        },
+        [close],
+    );
+
+    useEffect(() => {
+        document.addEventListener(events.CLICK_TOUCH, onDocumentClick);
+        return () => {
+            document.removeEventListener(events.CLICK_TOUCH, onDocumentClick);
+        };
+    }, [onDocumentClick]);
+
     const onUpdate = (c: string) => {
         onChange(c);
     };
@@ -57,7 +76,7 @@ function ColorComponent({
     });
 
     return (
-        <div className='relative w-7 h-7'>
+        <div className='color-component relative w-7 h-7'>
             <div
                 className={`flex bordered-input flex-col-reverse flex-reverse bg-ve-light flex-items-start rounded-2 gap-1 p-2 left-0 absolute   ${opened ? "opacity-100" : "pointer-events-none opacity-0 hidden"} ${position == "bottom" ? "top-full" : "bottom-full"} z-10`}>
                 <div
@@ -72,6 +91,9 @@ function ColorComponent({
                                     type='button'
                                     onClick={() => {
                                         onUpdate(c.value);
+                                        if (!enableCustomColor) {
+                                            close();
+                                        }
                                     }}
                                     className={`w-5 h-5 rounded-1 overflow-hidden cursor-pointer border-1 border-solid border-ve-dark/30`}
                                     style={{
