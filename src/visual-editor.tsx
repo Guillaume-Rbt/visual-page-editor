@@ -156,7 +156,7 @@ class VisualEditor {
             previewUrl = "/preview";
             pasteData = false;
             private initialized = false;
-            editorInstance = instance; = instance;
+            editorInstance = instance;
             private get shownStorageKey() {
                 return getShownStorageKey(this);
             }
@@ -227,7 +227,11 @@ class VisualEditor {
             ) {
                 // The initial markup attributes fire this callback before connectedCallback;
                 // they must not overwrite the state saved in sessionStorage.
-                if (oldValue == newValue || !this.isConnected || !this.initialized) {
+                if (
+                    oldValue == newValue ||
+                    !this.isConnected ||
+                    !this.initialized
+                ) {
                     return;
                 }
                 switch (name) {

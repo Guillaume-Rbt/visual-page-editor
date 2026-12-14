@@ -149,7 +149,9 @@ export function Select({
                             <RenderValue render={selectedOption.render} />
                         )
                     ) : (
-                        <span className='text-ve-dark/50'>{placeholder}</span>
+                        <span className='text-ve-dark/50 inline-block min-h-[1lh]'>
+                            {placeholder}
+                        </span>
                     )}
                     <ArrowIcon
                         className={`right-2 text-4 shrink-0 transition-transform ml-auto ${isOpen ? "rotate-180" : ""}`}

@@ -1,6 +1,6 @@
-import { defineConfig, presetWind4 } from "unocss";
+import { presetWind4 } from "@unocss/preset-wind4";
 
-export default defineConfig({
+export default {
     presets: [presetWind4()],
 
     content: {
@@ -106,4 +106,4 @@ export default defineConfig({
             "ve-background-light": "#fbfbfe",
         },
     },
-});
+};

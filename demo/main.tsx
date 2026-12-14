@@ -50,6 +50,26 @@ visualEditor
         label: "Hero",
         category: translation("heroCategory"),
         fields: [
+            Row({
+                columns: "1fr 1fr auto",
+                fields: [
+                    Text("label", {
+                        label: "Texte",
+                        placeholder: "En savoir plus",
+                    }),
+                    Select("url", {
+                        label: "Lien",
+                        options: [
+                            { render: () => "Accueil", value: "/" },
+                            { render: () => "Contact", value: "/contact" },
+                        ],
+                    }),
+                    Checkbox("newTab", {
+                        label: "Nouvel onglet",
+                        defaultValue: false,
+                    }),
+                ],
+            }),
             Text("eyebrow", {
                 label: "Surtitre",
                 defaultValue: "Visual Page Editor",
