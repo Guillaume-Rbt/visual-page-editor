@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import {
     ComponentValue,
     FieldDefinition,
@@ -19,6 +20,8 @@ type RowComponentProps = {
     label?: string;
 };
 function RowComponent({ onChange, options, value }: RowComponentProps) {
+    const rowRef = useRef<HTMLDivElement>(null);
+    const [hasOverflow, setHasOverflow] = useState(false);
     const onUpdate = (v: any, path: string) => {
         const data = {} as { [key: string]: any };
         const key = path.substring(1, path.length);
@@ -30,7 +33,31 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
 
     const fields = Array.isArray(options.fields) ? options.fields : [];
     const gridTemplate =
-        options.columns ?? `repeat(${fields.length}, minmax(0, 1fr))`;
+        options.columns ?? "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))";
+
+    useLayoutEffect(() => {
+        const row = rowRef.current;
+        if (!row) {
+            return;
+        }
+
+        const checkOverflow = () => {
+            const currentTemplate = row.style.gridTemplateColumns;
+            row.style.gridTemplateColumns = gridTemplate;
+            const overflow = Array.from(row.children).some(
+                (child) => child.scrollWidth > child.clientWidth + 1,
+            );
+            row.style.gridTemplateColumns = currentTemplate;
+            setHasOverflow(overflow);
+        };
+
+        checkOverflow();
+        const observer = new ResizeObserver(checkOverflow);
+        observer.observe(row);
+        Array.from(row.children).forEach((child) => observer.observe(child));
+
+        return () => observer.disconnect();
+    });
 
     return (
         <div className='flex flex-col gap-2'>
@@ -40,7 +67,12 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
                 </p>
             )}
             <div
-                style={{ gridTemplateColumns: `${gridTemplate}` }}
+                ref={rowRef}
+                style={{
+                    gridTemplateColumns: hasOverflow
+                        ? "minmax(0, 1fr)"
+                        : gridTemplate,
+                }}
                 className={`row grid w-full ${options.collapsed ? "gap-0" : "gap-2"}`}>
                 {fields.map((f) => {
                     return (

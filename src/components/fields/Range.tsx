@@ -9,6 +9,7 @@ import {
 import { FieldComponent, ValueFieldOptions } from "../../types";
 import {
     clamp,
+    debounce,
     defineField,
     eventPointerToLocalCoordinates,
 } from "../../utils/utils";
@@ -82,6 +83,16 @@ function RangeComponent({
 }: RangeComponentProps) {
     const trackRef = useRef<HTMLDivElement>(null);
     const [draggingThumb, setDraggingThumb] = useState<ThumbKey | null>(null);
+    const onChangeRef = useRef(onChange);
+    onChangeRef.current = onChange;
+    const debouncedOnChange = useMemo(
+        () =>
+            debounce(
+                (nextValue: RangeValue) => onChangeRef.current(nextValue),
+                100,
+            ),
+        [],
+    );
     const stepValue = normalizeStep(step);
     const isRange = isRangeValue(value) || isRangeValue(defaultValue);
 
@@ -127,7 +138,7 @@ function RangeComponent({
         const stepped = clamp(toStep(nextValue, min, stepValue), min, max);
 
         if (!isRange) {
-            onChange(stepped);
+            debouncedOnChange(stepped);
             return;
         }
 
@@ -138,9 +149,9 @@ function RangeComponent({
 
         if (thumb === "min") {
             if (stepped <= rangeValue.max) {
-                onChange({ min: stepped, max: rangeValue.max });
+                debouncedOnChange({ min: stepped, max: rangeValue.max });
             } else {
-                onChange({ min: rangeValue.max, max: stepped });
+                debouncedOnChange({ min: rangeValue.max, max: stepped });
                 setDraggingThumb("max");
             }
             return;
@@ -148,15 +159,15 @@ function RangeComponent({
 
         if (thumb === "max") {
             if (stepped >= rangeValue.min) {
-                onChange({ min: rangeValue.min, max: stepped });
+                debouncedOnChange({ min: rangeValue.min, max: stepped });
             } else {
-                onChange({ min: stepped, max: rangeValue.min });
+                debouncedOnChange({ min: stepped, max: rangeValue.min });
                 setDraggingThumb("min");
             }
             return;
         }
 
-        onChange({ min: rangeValue.min, max: stepped });
+        debouncedOnChange({ min: rangeValue.min, max: stepped });
     };
 
     const valueFromTrackPosition = (x: number, width: number): number => {

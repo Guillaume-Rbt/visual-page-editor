@@ -918,8 +918,12 @@ Select("remoteItem", {
                                 <dt><code>columns?</code></dt>
                                 <dd>
                                     Valeur CSS de
-                                    <code>grid-template-columns</code> ; par
-                                    défaut une colonne égale par field.
+                                    <code>grid-template-columns</code>. Par
+                                    défaut, les colonnes s’adaptent à la largeur
+                                    et passent à la ligne quand elles deviennent
+                                    trop étroites. Si un template personnalisé
+                                    provoque un débordement, les fields sont
+                                    également empilés.
                                 </dd>
                                 <dt><code>collapsed?</code></dt>
                                 <dd>Supprime l’espace entre colonnes.</dd>
