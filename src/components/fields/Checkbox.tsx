@@ -1,4 +1,3 @@
-import { useRef, useLayoutEffect } from "react";
 import { FieldComponent } from "../../types";
 import { defineField } from "../../visual-editor";
 
@@ -11,27 +10,10 @@ function CheckboxComponent({
     onChange: (value: boolean) => void;
     label?: string;
 }) {
-    const element = useRef(null as HTMLLabelElement | null);
-    const isRowElement = useRef(false);
-    useLayoutEffect(() => {
-        if (element.current) {
-            isRowElement.current = element.current?.closest(".row") !== null;
-            /* if (isRowElement.current) {
-                const div = document.createElement("div");
-                div.classList.add("opacity-0");
-                div.innerText = "row";
-                element.current.parentElement?.parentElement?.prepend(div);
-                element.current.classList.add("translate-y--1");
-            } */
-        }
-    }, []);
-
     return (
         <label
-            ref={element}
-            className={`flex items-center group cursor-pointer select-none ${isRowElement.current ? "p-bs-[calc(1lh_+_2_*_var(--spacing))]" : ""}`}>
-            <div
-                className={` gap-2 w-full flex items-center ${isRowElement.current ? "min-h-[calc(1lh_+_4_*_var(--spacing))]" : ""}`}>
+            className='checkbox flex items-center group cursor-pointer select-none'>
+            <div className='gap-2 w-full flex items-center'>
                 <input
                     type='checkbox'
                     className='hidden'

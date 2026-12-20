@@ -44,6 +44,12 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
         const checkOverflow = () => {
             const currentTemplate = row.style.gridTemplateColumns;
             row.style.gridTemplateColumns = gridTemplate;
+            Array.from(row.children).forEach((child) => {
+                child.classList.toggle(
+                    "overflowing",
+                    child.scrollWidth > child.clientWidth + 1,
+                );
+            });
             const overflow = Array.from(row.children).some(
                 (child) => child.scrollWidth > child.clientWidth + 1,
             );

@@ -1,0 +1,7 @@
+.row > div:not(.overflowing) .checkbox {
+    padding-block-start: calc(1lh + 2 * var(--spacing));
+}
+
+.row .checkbox > div {
+    min-height: calc(1lh + 4 * var(--spacing));
+}
