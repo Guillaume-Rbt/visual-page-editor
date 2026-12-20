@@ -54,6 +54,16 @@ function RowComponent({ onChange, options, value }: RowComponentProps) {
                 (child) => child.scrollWidth > child.clientWidth + 1,
             );
             row.style.gridTemplateColumns = currentTemplate;
+            const children = Array.from(row.children);
+            children.forEach((child, index) => {
+                const previous = children[index - 1];
+                child.classList.toggle(
+                    "wrapped",
+                    !!previous &&
+                        child.getBoundingClientRect().top >
+                            previous.getBoundingClientRect().top + 1,
+                );
+            });
             setHasOverflow(overflow);
         };
 

@@ -1,4 +1,4 @@
-.row > div:not(.overflowing) .checkbox {
+.row > div:not(.overflowing):not(.wrapped) .checkbox {
     padding-block-start: calc(1lh + 2 * var(--spacing));
 }
 
