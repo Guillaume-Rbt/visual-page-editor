@@ -246,7 +246,7 @@ function MobileViewToggle({
     return (
         <div
             onClick={handleClick}
-            className='w-full flex md-hidden justify-center items-center'>
+            className='w-full flex bg-ve-light md-hidden justify-center items-center'>
             <button
                 type='button'
                 data-action='edit'
