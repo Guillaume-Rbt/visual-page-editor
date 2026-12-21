@@ -198,6 +198,13 @@ class VisualEditor {
                 clearShownStateForOtherPages();
                 if (this.getAttribute("shown") === "always") {
                     window.sessionStorage.removeItem(this.shownStorageKey);
+                } else {
+                    const savedShown = window.sessionStorage.getItem(
+                        this.shownStorageKey,
+                    );
+                    if (savedShown !== null) {
+                        this.setAttribute("shown", savedShown);
+                    }
                 }
                 this.render();
                 this.initialized = true;
@@ -261,13 +268,7 @@ class VisualEditor {
                     this.root = createRoot(this);
                 }
 
-                const shown =
-                    this.getAttribute("shown") === "always"
-                        ? "always"
-                        : (window.sessionStorage.getItem(
-                              this.shownStorageKey,
-                          ) ?? this.getAttribute("shown"));
-
+                const shown = this.getAttribute("shown");
                 const isShown = shown === "true" || shown === "always";
 
                 this.root.render(

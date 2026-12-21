@@ -83,7 +83,8 @@ URL and editor element in the same tab. Give each editor a unique, stable HTML
 `id` so its state can be restored reliably after a reload; `VisualEditor.id` is
 regenerated each time the JavaScript instance is created. If no element `id` is
 set, the editor falls back to its `name` and its position among elements with
-the same custom element tag and name.
+the same custom element tag and name. On restoration, the saved state also
+updates the element's `shown` attribute.
 `shown="always"` keeps the editor visible, hides the close button, and clears
 any saved visibility state.
 

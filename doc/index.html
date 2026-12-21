@@ -238,7 +238,9 @@ editor.defineElement("visual-editor");</code></pre>
                         identifier le même éditeur après un rechargement. Sans
                         <code>id</code>, l’éditeur utilise l’attribut
                         <code>name</code> et sa position parmi les éléments du
-                        même type ayant le même nom. Avec
+                        même type ayant le même nom. L’attribut
+                        <code>shown</code> est synchronisé avec l’état restauré.
+                        Avec
                         <code>shown="always"</code>, l’éditeur reste visible,
                         le bouton de fermeture est masqué et l’état mémorisé
                         est effacé.
